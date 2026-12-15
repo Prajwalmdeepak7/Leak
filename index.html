@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Leak — Subscription Audit</title>
+    <meta name="description" content="Audit recurring subscriptions from your bank or card CSV privately in your browser with zero network requests." />
+    <meta property="og:title" content="Leak — Subscription Audit" />
+    <meta property="og:description" content="Audit recurring subscriptions from your bank or card CSV privately in your browser with zero network requests." />
+    <meta property="og:type" content="website" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M14 2.5C14 2.5 5.5 11.4 5.5 17.4C5.5 22.1 9.3 25.9 14 25.9C18.7 25.9 22.5 22.1 22.5 17.4C22.5 11.4 14 2.5 14 2.5Z' fill='%23FF5A5F'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div id="top" class="page-shell">
+      <header class="topbar">
+        <a href="#top" class="brand" id="brand-home">
+          <span class="brand-mark">
+            <img id="logo" alt="Leak logo" class="brand-logo-img" hidden />
+            <svg class="brand-logo-svg" viewBox="0 0 28 28" width="28" height="28" aria-hidden="true">
+              <path d="M14 2.5C14 2.5 5.5 11.4 5.5 17.4C5.5 22.1 9.3 25.9 14 25.9C18.7 25.9 22.5 22.1 22.5 17.4C22.5 11.4 14 2.5 14 2.5Z" fill="#FF5A5F" />
+              <path d="M10.5 17.2C10.5 19.5 12.1 21.1 14.3 21.4" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" fill="none" />
+            </svg>
+          </span>
+          <span class="brand-name">Leak</span>
+        </a>
+
+        <nav class="step-nav" aria-label="Audit progress">
+          <ol class="step-list">
+            <li class="step-item" data-step-nav="guess">1. Guess</li>
+            <li class="step-item" data-step-nav="drop">2. Drop CSV</li>
+            <li class="step-item" data-step-nav="reveal">3. Audit</li>
+          </ol>
+        </nav>
+
+        <div class="topbar-action">
+          <button type="button" id="btn-reset" class="btn btn-ghost" hidden>Start over</button>
+        </div>
+      </header>
+
+      <main class="main-content" id="main-content">
+        <!-- STEP 1: GUESS -->
+        <section id="step-guess" class="step-section card" aria-labelledby="guess-heading">
+          <p class="eyebrow">Private subscription audit</p>
+          <h1 id="guess-heading" class="hero-question">
+            How much do you think you spend on subscriptions each month?
+          </h1>
+          <p class="supporting-copy">
+            Pick your monthly estimate first. Next, drop a bank or card CSV to compare it against what actually leaves your account.
+          </p>
+
+          <form id="guess-form" class="guess-form" novalidate>
+            <div class="guess-input-row">
+              <div class="amount-field-wrap">
+                <label for="guess-amount" class="sr-only">Estimated monthly subscription spend</label>
+                <span id="guess-currency-prefix" class="currency-prefix" aria-hidden="true">S$</span>
+                <input
+                  id="guess-amount"
+                  name="guessAmount"
+                  type="number"
+                  min="0"
+                  step="any"
+                  inputmode="decimal"
+                  placeholder="86"
+                  class="guess-input"
+                  required
+                />
+              </div>
+
+              <div class="currency-field-wrap">
+                <label for="guess-currency" class="sr-only">Currency</label>
+                <select id="guess-currency" name="currency" class="select-input select-currency">
+                  <option value="SGD" selected>SGD (S$)</option>
+                  <option value="USD">USD ($)</option>
+                  <option value="EUR">EUR (€)</option>
+                  <option value="GBP">GBP (£)</option>
+                  <option value="AUD">AUD (A$)</option>
+                </select>
+              </div>
+            </div>
+
+            <p id="guess-error" class="field-error" role="alert" hidden></p>
+
+            <div class="form-actions">
+              <button type="submit" id="btn-guess-continue" class="btn btn-primary btn-lg">
+                Continue
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- STEP 2: DROP -->
+        <section id="step-drop" class="step-section card" aria-labelledby="drop-heading" hidden>
+          <div class="section-header-row">
+            <button type="button" id="btn-back-to-guess" class="btn btn-ghost btn-sm">
+              ← Change guess
+            </button>
+            <span id="guess-reminder" class="meta-text"></span>
+          </div>
+
+          <h2 id="drop-heading" class="section-title">Drop your bank or card CSV</h2>
+
+          <p class="privacy-notice" id="privacy-notice">
+            Your file never leaves this tab. Open DevTools &gt; Network to check.
+          </p>
+
+          <div
+            id="drop-zone"
+            class="drop-zone"
+            tabindex="0"
+            role="button"
+            aria-labelledby="drop-zone-title"
+            aria-describedby="privacy-notice"
+          >
+            <input
+              id="csv-file-input"
+              type="file"
+              accept=".csv,text/csv,text/plain"
+              class="sr-only"
+            />
+            <div class="drop-zone-inner">
+              <svg class="drop-icon" viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                <path d="M12 16V4m0 0-4 4m4-4 4 4" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke-linecap="round" />
+              </svg>
+              <p id="drop-zone-title" class="drop-title">Drag and drop a .csv file here</p>
+              <p class="drop-subtitle">Supports comma, semicolon, or tab exports from any bank or card</p>
+              <label for="csv-file-input" class="btn btn-secondary">
+                Choose CSV file
+              </label>
+            </div>
+          </div>
+
+          <p id="drop-error" class="field-error" role="alert" hidden></p>
+
+          <div class="sample-bar">
+            <button type="button" id="btn-try-sample" class="btn btn-ghost">
+              Try with a sample statement
+            </button>
+            <div class="sample-picker">
+              <label for="sample-select" class="sr-only">Choose sample statement</label>
+              <select id="sample-select" class="select-input select-sm">
+                <option value="sgd">Singapore card &amp; bank (SGD)</option>
+                <option value="eur">European SEPA statement (EUR, ;)</option>
+                <option value="usd">US Debit/Credit export (USD)</option>
+              </select>
+            </div>
+          </div>
+
+          <details class="export-help">
+            <summary>How do I export a CSV from my bank?</summary>
+            <ol class="help-steps">
+              <li>Sign in to your bank or card web portal (desktop web usually has CSV export even when the mobile app does not).</li>
+              <li>Open your checking account or credit card transaction history and filter to the last 3 to 12 months.</li>
+              <li>Select <strong>Export</strong> or <strong>Download</strong> and choose <strong>CSV</strong> format (not PDF).</li>
+              <li>Drop that file above — everything is parsed strictly inside this browser tab.</li>
+            </ol>
+          </details>
+        </section>
+
+        <!-- STEP 3: MAP (ONLY WHEN LOW CONFIDENCE OR AMBIGUOUS DATE) -->
+        <section id="step-map" class="step-section card" aria-labelledby="map-heading" hidden>
+          <div class="section-header-row">
+            <button type="button" id="btn-back-to-drop" class="btn btn-ghost btn-sm">
+              ← Choose another file
+            </button>
+            <span id="map-file-label" class="meta-text"></span>
+          </div>
+
+          <h2 id="map-heading" class="section-title">Confirm your CSV layout</h2>
+          <p id="map-reason" class="supporting-copy"></p>
+
+          <form id="map-form" class="map-form">
+            <div class="map-grid">
+              <div class="field-group">
+                <label for="map-date-col" class="field-label">Date column</label>
+                <select id="map-date-col" class="select-input"></select>
+              </div>
+
+              <div class="field-group">
+                <label for="map-desc-col" class="field-label">Description / Merchant column</label>
+                <select id="map-desc-col" class="select-input"></select>
+              </div>
+
+              <div class="field-group">
+                <label for="map-layout" class="field-label">Amount layout</label>
+                <select id="map-layout" class="select-input">
+                  <option value="signed">Single signed amount column</option>
+                  <option value="debit_credit">Separate Debit &amp; Credit columns</option>
+                  <option value="direction">Amount + Direction column (DR/CR, Af/Bij)</option>
+                </select>
+              </div>
+
+              <div class="field-group" id="map-amount-group">
+                <label for="map-amount-col" class="field-label">Amount column</label>
+                <select id="map-amount-col" class="select-input"></select>
+              </div>
+
+              <div class="field-group" id="map-debit-group" hidden>
+                <label for="map-debit-col" class="field-label">Debit / Outflow column</label>
+                <select id="map-debit-col" class="select-input"></select>
+              </div>
+
+              <div class="field-group" id="map-credit-group" hidden>
+                <label for="map-credit-col" class="field-label">Credit / Inflow column</label>
+                <select id="map-credit-col" class="select-input"></select>
+              </div>
+
+              <div class="field-group" id="map-direction-group" hidden>
+                <label for="map-direction-col" class="field-label">Direction indicator column</label>
+                <select id="map-direction-col" class="select-input"></select>
+              </div>
+            </div>
+
+            <fieldset id="date-order-fieldset" class="date-order-fieldset" hidden>
+              <legend class="field-label">Date format looks ambiguous — which order matches your bank?</legend>
+              <div class="radio-group">
+                <label class="radio-option">
+                  <input type="radio" name="dateOrder" value="DMY" checked />
+                  <span>DD/MM/YYYY (day first)</span>
+                </label>
+                <label class="radio-option">
+                  <input type="radio" name="dateOrder" value="MDY" />
+                  <span>MM/DD/YYYY (month first)</span>
+                </label>
+              </div>
+            </fieldset>
+
+            <div class="preview-block">
+              <h3 class="preview-title">Preview of first 5 rows</h3>
+              <div class="table-scroll">
+                <table class="preview-table" id="map-preview-table">
+                  <thead>
+                    <tr id="map-preview-head"></tr>
+                  </thead>
+                  <tbody id="map-preview-body"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" id="btn-run-mapped-audit" class="btn btn-primary btn-lg">
+                Run audit
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- STEP 4: REVEAL + TABLE + ACTIONS -->
+        <section id="step-reveal" class="step-section" aria-labelledby="reveal-headline" hidden>
+          <div class="card reveal-hero">
+            <div class="reveal-top-meta">
+              <span id="reveal-file-meta" class="meta-text"></span>
+              <button type="button" id="btn-edit-mapping" class="btn btn-link btn-sm">
+                Adjust column mapping
+              </button>
+            </div>
+
+            <div class="reveal-counter-wrap" aria-live="polite">
+              <span class="reveal-counter-label">Detected monthly subscription spend</span>
+              <div id="reveal-countup" class="reveal-big-number tabular-nums">S$0</div>
+            </div>
+
+            <h2 id="reveal-headline" class="reveal-headline"></h2>
+
+            <div id="reveal-summary-meta" class="summary-meta-line"></div>
+
+            <div class="actions-bar">
+              <button type="button" id="btn-download-ics" class="btn btn-primary">
+                Download renewal calendar (.ics)
+              </button>
+              <button type="button" id="btn-copy-result" class="btn btn-secondary">
+                Copy my result
+              </button>
+              <button type="button" id="btn-audit-another" class="btn btn-ghost">
+                Audit another CSV
+              </button>
+            </div>
+
+            <p id="action-status" class="action-status" role="status" aria-live="polite" hidden></p>
+          </div>
+
+          <div class="card results-card">
+            <div class="results-header">
+              <div>
+                <h3 class="results-title">Recurring charges detected</h3>
+                <p class="results-subtitle">
+                  Sorted by yearly cost. Uncheck anything that is not a subscription to update your total live.
+                </p>
+              </div>
+            </div>
+
+            <div id="results-empty" class="empty-state" hidden>
+              <p class="empty-title">No recurring subscriptions found in this file.</p>
+              <p class="empty-copy">
+                Recurring detection needs at least 3 charges for weekly or monthly plans, or 2 charges for quarterly or annual plans.
+              </p>
+              <button type="button" id="btn-empty-map" class="btn btn-secondary btn-sm">
+                Check column mapping
+              </button>
+            </div>
+
+            <div class="table-scroll" id="results-table-wrap">
+              <table class="audit-table">
+                <thead>
+                  <tr>
+                    <th scope="col" class="col-check">
+                      <span>Include</span>
+                      <span class="th-sub">Uncheck if not a subscription</span>
+                    </th>
+                    <th scope="col">Merchant</th>
+                    <th scope="col">Cadence</th>
+                    <th scope="col" class="num">Typical amount</th>
+                    <th scope="col" class="num">Last charge</th>
+                    <th scope="col" class="num">Next expected</th>
+                    <th scope="col" class="col-action">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="results-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- CANCEL EMAIL MODAL -->
+    <div id="cancel-modal-backdrop" class="modal-backdrop" hidden>
+      <div
+        id="cancel-modal"
+        class="modal card"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="cancel-modal-title"
+      >
+        <div class="modal-header">
+          <h3 id="cancel-modal-title" class="modal-title">Cancel email template</h3>
+          <button type="button" id="btn-close-modal" class="btn btn-ghost btn-sm" aria-label="Close modal">
+            Close
+          </button>
+        </div>
+
+        <p class="modal-note">
+          Also check your Apple App Store, Google Play, and PayPal subscription lists — many subscriptions are billed through those platforms rather than directly by the merchant.
+        </p>
+
+        <label for="cancel-email-text" class="sr-only">Cancellation email template</label>
+        <textarea id="cancel-email-text" class="modal-textarea" rows="9" readonly></textarea>
+
+        <div class="modal-footer">
+          <span id="modal-copy-status" class="meta-text" role="status" aria-live="polite"></span>
+          <button type="button" id="btn-modal-copy" class="btn btn-primary">
+            Copy email text
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script src="./papaparse.min.js" defer></script>
+    <script src="./engine.js" defer></script>
+    <script src="./samples/samples.js" defer></script>
+    <script src="./app.js" defer></script>
+  </body>
+</html>

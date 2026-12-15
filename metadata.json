@@ -1,0 +1,6 @@
+{
+  "name": "Leak",
+  "description": "Audit recurring subscriptions from a bank or card CSV privately in your browser.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
